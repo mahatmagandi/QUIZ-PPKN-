@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPKn Quiz — Asas Pemilihan Umum</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--pale:#eff6ff;--gold:#fbbf24;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:#f4f7fb;color:var(--ink);line-height:1.55}
+header{background:linear-gradient(120deg,#14213d,#1d4ed8);color:white;padding:38px 20px 58px}
+.wrap{max-width:900px;margin:auto}.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.75rem;font-weight:800;color:#bfdbfe}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;margin:10px 0}.subtitle{max-width:620px;color:#dbeafe}
+main{max-width:900px;margin:-28px auto 50px;padding:0 18px}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #0f172a0c}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.pill{background:#dbeafe;color:#1d4ed8;padding:6px 12px;border-radius:999px;font-size:.8rem;font-weight:800}
+.progress{height:9px;background:#eaf0f8;border-radius:20px;overflow:hidden;margin:18px 0 24px}.bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .25s}
+.qnum{color:var(--muted);font-weight:750;font-size:.9rem}.question{font-size:1.35rem;line-height:1.35;margin:8px 0 20px}
+.answers{display:grid;gap:11px}.answer{width:100%;text-align:left;border:1.5px solid var(--line);background:white;border-radius:13px;padding:14px 16px;font:inherit;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.15s}
+.answer:hover:not(:disabled){border-color:#93c5fd;background:#f8fbff}.letter{width:28px;height:28px;flex:none;border-radius:9px;background:#f1f5f9;display:grid;place-items:center;font-weight:800;color:#475569}
+.answer.selected{border-color:var(--blue);background:var(--pale)}.answer.correct{border-color:#86efac;background:#f0fdf4}.answer.wrong{border-color:#fca5a5;background:#fef2f2}
+.answer:disabled{cursor:default}.choice-text{display:block;flex:1;color:var(--ink);text-align:left;line-height:1.5;}.feedback{margin-top:16px;padding:14px 16px;border-radius:12px;display:none}.feedback.show{display:block}.feedback.good{background:#f0fdf4;color:#166534}.feedback.bad{background:#fff7ed;color:#9a3412}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+button.primary,button.secondary{border:0;border-radius:12px;padding:12px 19px;font:inherit;font-weight:800;cursor:pointer}
+.primary{background:var(--blue);color:white}.primary:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#eef2f7;color:#334155}
+.small{font-size:.9rem;color:var(--muted)}.hidden{display:none!important}
+.result{text-align:center;padding:12px 0}.score{font-size:4rem;line-height:1;font-weight:900;color:var(--blue);margin:12px}.result h2{font-size:1.8rem;margin:8px}.review{margin-top:24px;text-align:left}.review-item{padding:14px 0;border-top:1px solid var(--line)}.review-item strong{display:block;margin-bottom:5px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 18px 30px}
+@media(max-width:560px){header{padding:30px 18px 50px}.panel{padding:18px}.question{font-size:1.18rem}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">PPKn • Kuis Interaktif</div><h1>Asas Pemilihan Umum</h1><p class="subtitle">Uji pemahamanmu tentang prinsip LUBER JURDIL dan penyelenggaraan pemilu di Indonesia. Baca soal dengan teliti, pilih jawaban, lalu lihat pembahasannya.</p></div></header>
+<main>
+<section class="panel" id="quiz">
+ <div class="topline"><span class="pill">10 Soal Pilihan Ganda</span><span class="small" id="scoreLive">Skor: 0</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="qnum" id="qnum">SOAL 1 DARI 10</div>
+ <h2 class="question" id="question"></h2>
+ <div class="answers" id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="actions"><button class="secondary" id="restartTop">Ulangi dari awal</button><button class="primary" id="next" disabled>Soal berikutnya →</button></div>
+</section>
+<section class="panel hidden" id="result">
+ <div class="result"><div class="eyebrow" style="color:#2563eb">KUIS SELESAI</div><h2 id="resultTitle">Hasil kuis</h2><div class="score" id="finalScore">0/100</div><p id="resultText" class="small"></p><button class="primary" id="retry">Coba lagi</button></div>
+ <div class="review"><h3>Pembahasan jawaban</h3><div id="reviewList"></div></div>
+</section>
+</main>
+<footer>Materi ringkas PPKn • Rujukan utama: UUD NRI Tahun 1945 Pasal 22E dan prinsip pemilu Indonesia.</footer>
+<script>
+const questions=[
+{q:"Pemilihan umum di Indonesia dilaksanakan berdasarkan asas ....",a:["Cepat, terbuka, dan terbatas","Langsung, umum, bebas, rahasia, jujur, dan adil","Terpusat, tetap, dan mengikat","Bebas, wajib, terbuka, dan serentak"],c:1,e:"Asas pemilu dikenal dengan singkatan LUBER JURDIL: langsung, umum, bebas, rahasia, jujur, dan adil."},
+{q:"Makna asas langsung dalam pemilu adalah ....",a:["Pemilih memberikan suara sendiri tanpa perantara","Pemilih boleh diwakilkan oleh keluarga","Suara diberikan melalui pimpinan kelompok","Hasil pemilu ditentukan langsung oleh pemerintah"],c:0,e:"Langsung berarti pemilih memberikan suaranya sendiri, bukan diwakilkan kepada orang lain."},
+{q:"Asas umum menunjukkan bahwa ....",a:["Hanya warga di kota yang boleh memilih","Semua warga negara yang memenuhi persyaratan memiliki kesempatan menggunakan hak pilih","Hanya orang yang memiliki jabatan boleh memilih","Setiap orang boleh memilih berkali-kali"],c:1,e:"Umum berarti pemilu berlaku bagi seluruh warga negara yang telah memenuhi persyaratan sesuai peraturan."},
+{q:"Seorang pemilih tidak boleh dipaksa memilih calon tertentu. Hal ini merupakan penerapan asas ....",a:["Rahasia","Adil","Bebas","Umum"],c:2,e:"Bebas berarti pemilih menentukan pilihannya tanpa tekanan, paksaan, atau pengaruh yang tidak semestinya."},
+{q:"Mengapa pilihan pemilih harus dijaga kerahasiaannya?",a:["Agar hasil pemilu tidak diumumkan","Agar pemilih bebas menentukan pilihan tanpa takut diketahui atau ditekan","Agar petugas dapat mengganti pilihan","Agar pemilih tidak perlu datang ke TPS"],c:1,e:"Rahasia berarti pilihan setiap pemilih tidak boleh diketahui pihak lain sehingga kebebasan memilih terlindungi."},
+{q:"Petugas pemilu bekerja sesuai aturan dan tidak memanipulasi hasil penghitungan. Sikap ini mencerminkan asas ....",a:["Jujur","Umum","Langsung","Bebas"],c:0,e:"Jujur berarti semua pihak yang terlibat dalam pemilu bertindak sesuai aturan dan tidak melakukan kecurangan."},
+{q:"Asas adil dalam pemilu mengandung arti ....",a:["Peserta tertentu mendapat perlakuan khusus","Semua peserta dan pemilih diperlakukan setara sesuai ketentuan","Hanya pemenang yang memperoleh perlindungan hukum","Penyelenggara boleh mengubah aturan saat pemilu"],c:1,e:"Adil berarti pemilih dan peserta pemilu memperoleh perlakuan yang sama serta kesempatan yang setara sesuai hukum."},
+{q:"Menurut UUD NRI Tahun 1945 Pasal 22E, pemilu dilaksanakan secara ....",a:["Setiap tiga tahun sekali","Setiap lima tahun sekali","Setiap enam tahun sekali","Hanya ketika terjadi pergantian kabinet"],c:1,e:"Pasal 22E ayat (1) menyatakan pemilu dilaksanakan setiap lima tahun sekali."},
+{q:"Lembaga yang bertugas menyelenggarakan pemilu di Indonesia adalah ....",a:["Bank Indonesia","Komisi Pemilihan Umum (KPU)","Mahkamah Agung","Badan Pemeriksa Keuangan"],c:1,e:"KPU merupakan lembaga penyelenggara pemilu. Pengawasan penyelenggaraan pemilu dilakukan oleh Bawaslu."},
+{q:"Contoh perilaku warga negara yang mendukung pemilu berintegritas adalah ....",a:["Menyebarkan informasi palsu tentang peserta","Menerima tekanan untuk memilih calon tertentu","Menggunakan hak pilih secara bertanggung jawab dan menghormati perbedaan pilihan","Merusak alat peraga peserta pemilu"],c:2,e:"Pemilih yang bertanggung jawab menggunakan hak pilih tanpa paksaan, mencari informasi secara kritis, dan menghormati pilihan orang lain."}
+];
+let index=0,selected=null,answers=[],score=0;
+const $=id=>document.getElementById(id);
+function render(){
+ const item=questions[index];selected=null;
+ $("qnum").textContent=`SOAL ${index+1} DARI ${questions.length}`;
+ $("question").textContent=item.q;$("answers").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="";
+ $("next").disabled=true;$("next").textContent=index===questions.length-1?"Lihat hasil":"Soal berikutnya →";
+ $("bar").style.width=`${index/questions.length*100}%`;
+ item.a.forEach((choice,i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="answer";
+  const letter=document.createElement("span");
+  letter.className="letter";
+  letter.textContent="ABCD"[i];
+  const description=document.createElement("span");
+  description.className="choice-text";
+  description.textContent=choice;
+  b.append(letter,description);
+  b.onclick=()=>choose(i);
+  $("answers").appendChild(b);
+});
+}
+function choose(i){
+ if(selected!==null)return;selected=i;const item=questions[index];const buttons=[...$("answers").children];const correct=i===item.c;
+ if(correct)score+=10;
+ answers[index]=i;
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===item.c)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});
+ $("scoreLive").textContent=`Skor: ${score}`;
+ $("feedback").className=`feedback show ${correct?"good":"bad"}`;
+ $("feedback").innerHTML=`<strong>${correct?"Tepat!":"Belum tepat."}</strong> ${item.e}`;
+ $("next").disabled=false;$("bar").style.width=`${(index+1)/questions.length*100}%`;
+}
+$("next").onclick=()=>{if(selected===null)return;if(index<questions.length-1){index++;render()}else showResult()};
+function showResult(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=`${score}/100`;
+ $("resultTitle").textContent=score>=80?"Hebat! Pemahamanmu kuat.":score>=60?"Bagus, terus tingkatkan!":"Tetap semangat belajar!";
+ $("resultText").textContent=score>=80?"Kamu sudah memahami sebagian besar asas pemilu.":score>=60?"Kamu sudah memahami beberapa konsep. Pelajari kembali pembahasan yang keliru.":"Jadikan pembahasan di bawah sebagai bahan belajar, lalu coba lagi.";
+ $("reviewList").innerHTML=questions.map((q,i)=>`<div class="review-item"><strong>${i+1}. ${q.q}</strong><div class="small">Jawaban benar: ${"ABCD"[q.c]}. ${q.a[q.c]}${answers[i]===q.c?" • Jawabanmu benar":" • Jawabanmu: "+(answers[i]===undefined?"Belum dijawab": "ABCD"[answers[i]]+". "+q.a[answers[i]])}</div><p>${q.e}</p></div>`).join("");
+}
+function restart(){index=0;selected=null;answers=[];score=0;$("scoreLive").textContent="Skor: 0";$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+$("restartTop").onclick=restart;$("retry").onclick=restart;render();
+</script>
+</body></html>
